@@ -39,15 +39,14 @@ public class UserController {
         try{
 
             User user = new User(requestBody.getEmail(), requestBody.getFullName(), requestBody.getRole(), requestBody.getPassword() );
-            this.userService.createUser(user);
+            User createdUser = this.userService.createUser(user);
 
             resp.put("status",200);
-            resp.put("msg","Success");
+            resp.put("user",createdUser);
         }
         catch (Exception e){
             resp.put("status",500);
             resp.put("error",e.getMessage());
-
         }
         return resp;
     }

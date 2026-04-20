@@ -15,12 +15,14 @@ public class UserService {
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
-    public void createUser(User user)throws NoSuchAlgorithmException{
+    public User createUser(User user)throws Exception{
         // hash password first
-
+        User searchUser = this.userRepository.findByEmail(user.getEmail());
+        if(searchUser != null){
+            throw new RuntimeException("User already exists with this email ");
+        }
         user.setPassword(this.hashPassword(user.getPassword()));
-        this.userRepository.save(user);
-        System.out.println("User created");
+        return this.userRepository.save(user);
     }
     public User logIn(LoginRequest request)throws Exception{
         User user = this.userRepository.findByEmail(request.getEmail());
