@@ -16,7 +16,8 @@ public class UserService {
         this.userRepository = userRepository;
     }
     public User createUser(User user)throws Exception{
-        // hash password first
+        // emails are not case sensetive
+        user.setEmail(user.getEmail().toLowerCase());
         User searchUser = this.userRepository.findByEmail(user.getEmail());
         if(searchUser != null){
             throw new RuntimeException("User already exists with this email ");
@@ -25,13 +26,13 @@ public class UserService {
         return this.userRepository.save(user);
     }
     public User logIn(LoginRequest request)throws Exception{
-        User user = this.userRepository.findByEmail(request.getEmail());
+        User user = this.userRepository.findByEmail(request.getEmail().toLowerCase());
         if(user == null){
-            throw new RuntimeException("User not found");
+            throw new RuntimeException("Incorrect credentials");
         }
 
         if(!user.getPassword().equals(this.hashPassword(request.getPassword()))){
-            throw new RuntimeException("Incorrect password");
+            throw new RuntimeException("Incorrect credentials");
         }
 
         return user;
