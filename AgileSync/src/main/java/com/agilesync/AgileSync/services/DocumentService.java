@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DocumentService {
@@ -44,5 +45,10 @@ public class DocumentService {
 
     public List<DocumentResponse> getUserDocuments(Long id){
         return this.documentRepository.findByUserId(id);
+    }
+
+    public byte[] getDocument(Long id){
+        Document doc = this.documentRepository.findById(id).orElseThrow();
+        return doc.getFileBytes();
     }
 }

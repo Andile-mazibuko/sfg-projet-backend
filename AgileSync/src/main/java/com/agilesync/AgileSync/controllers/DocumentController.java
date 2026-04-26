@@ -1,10 +1,10 @@
 package com.agilesync.AgileSync.controllers;
 
 import com.agilesync.AgileSync.dto.DocumentResponse;
-import com.agilesync.AgileSync.model.Document;
 import com.agilesync.AgileSync.services.DocumentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,6 +34,18 @@ public class DocumentController {
             response.put("error",e.getMessage());
         }
         return response;
+
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<byte[]> getDocument(@PathVariable Long id ){
+        Map<String, Object> response = new HashMap<>();
+
+        byte[] file = documentService.getDocument(id);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(file);
 
     }
 }
