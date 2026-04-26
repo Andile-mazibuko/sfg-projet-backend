@@ -13,9 +13,6 @@ public class Document {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id",nullable = false)
-    private User user;  // (fk)
 
     @Column(name = "file_name", nullable = false)
     private String fileName;
@@ -26,6 +23,14 @@ public class Document {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Lob
+    @Column(name = "file")
+    private byte[] fileBytes;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @PrePersist
     protected void onCreate() {
         this.uploadDate = LocalDateTime.now();
@@ -34,24 +39,15 @@ public class Document {
     public Document() {
     }
 
-    public Document(String status, String fileName, User user) {
+    public Document(String status, String fileName,byte[] bytes,User user) {
         this.status = status;
         this.fileName = fileName;
+        this.fileBytes = bytes;
         this.user = user;
     }
 
     public long getId() {
         return id;
-    }
-
-
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
     }
 
     public String getFileName() {
@@ -73,5 +69,25 @@ public class Document {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public byte[] getFileBytes() {
+        return fileBytes;
+    }
+
+    public void setFileBytes(byte[] fileBytes) {
+        this.fileBytes = fileBytes;
+    }
+
+    public void setUploadDate(LocalDateTime uploadDate) {
+        this.uploadDate = uploadDate;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
