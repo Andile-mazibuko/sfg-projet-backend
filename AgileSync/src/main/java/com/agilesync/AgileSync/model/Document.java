@@ -24,7 +24,7 @@ public class Document {
     private String status;
 
     @Lob
-    @Column(name = "file")
+    @Column(name = "file" )
     private byte[] fileBytes;
 
     @ManyToOne
