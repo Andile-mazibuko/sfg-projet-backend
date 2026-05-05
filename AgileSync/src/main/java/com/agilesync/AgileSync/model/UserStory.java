@@ -25,6 +25,9 @@ public class UserStory {
     @JoinColumn(name = "sprint_id")
     private Sprint sprint;
 
+    public UserStory() {
+    }
+
     public UserStory(Sprint sprint, String userStory, String feature, String role) {
         this.sprint = sprint;
         this.userStory = userStory;

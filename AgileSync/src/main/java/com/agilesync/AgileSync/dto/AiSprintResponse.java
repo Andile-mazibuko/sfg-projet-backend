@@ -1,35 +1,62 @@
 package com.agilesync.AgileSync.dto;
 
-import com.agilesync.AgileSync.model.Sprint;
-
 import java.util.List;
 
 public class AiSprintResponse {
-    private String project;
-    private List<Sprint> sprints;
+    private int order;
+    private String priority;
+    private String name;
+    private int durationDays;
+    private List<AiUserStoryResponse> stories;
 
     public AiSprintResponse() {
-
-    }
-    public AiSprintResponse(String project, List<Sprint> sprints) {
-        this.project = project;
-        this.sprints = sprints;
     }
 
-
-    public String getProject() {
-        return project;
+    public AiSprintResponse(int order, String priority, String name, int durationDays, List<AiUserStoryResponse> stories) {
+        this.order = order;
+        this.priority = priority;
+        this.name = name;
+        this.durationDays = durationDays;
+        this.stories = stories;
     }
 
-    public void setProject(String project) {
-        this.project = project;
+    public int getOrder() {
+        return order;
     }
 
-    public List<Sprint> getSprints() {
-        return sprints;
+    public void setOrder(int order) {
+        this.order = order;
     }
 
-    public void setSprints(List<Sprint> sprints) {
-        this.sprints = sprints;
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getDurationDays() {
+        return durationDays;
+    }
+
+    public void setDurationDays(int durationDays) {
+        this.durationDays = durationDays;
+    }
+
+    public List<AiUserStoryResponse> getStories() {
+        return stories;
+    }
+
+    public void setStories(List<AiUserStoryResponse> stories) {
+        this.stories = stories;
     }
 }

@@ -27,6 +27,9 @@ public class Sprint {
     @Column(name = "order")
     private int order;
 
+    public Sprint() {
+    }
+
     public Sprint(String name, int durationDays, List<UserStory> stories, String priority, int order) {
         this.name = name;
         this.durationDays = durationDays;

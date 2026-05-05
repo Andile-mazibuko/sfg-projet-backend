@@ -1,5 +1,6 @@
 package com.agilesync.AgileSync.services;
 
+import com.agilesync.AgileSync.dto.AiProjectResponse;
 import com.agilesync.AgileSync.dto.AiSprintResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,12 +21,11 @@ public class AiService {
 
         HttpClient client = HttpClient.newHttpClient();
         String prompt = """
-            You MUST return ONLY valid JSON. Do not include explanations, markdown, or extra text.
+            You are a system that generates Agile sprint planning data.
             
-            Generate MORE THAN 4 sprints (at least 5 sprints).
+            Return ONLY valid strict JSON (no markdown, no explanations, no extra text).
             
-            Return structure:
-            
+            JSON STRUCTURE:
             {
               "project": "string",
               "sprints": [
@@ -45,20 +45,21 @@ public class AiService {
               ]
             }
             
-            Rules:
-            - You must generate at least 5 sprints (no less than 5)
-            - order must start at 1 and increment sequentially
-            - priority must be HIGH, MEDIUM, or LOW
-            - HIGH = authentication, security, core system features
-            - MEDIUM = main functional business features
-            - LOW = enhancements or optional features
+            STRICT RULES:
+            - Generate at least 5 sprints
+            - order must start at 1 and increment by 1
             - Each sprint must have 3–6 user stories
             - Do NOT repeat user stories across sprints
-            - Distribute work logically across sprints (foundation → core → advanced → polish → extras)
-            - Return ONLY JSON
+            - Do NOT generate the same number of user stories for every sprint
+            - Vary the number of user stories per sprint naturally (3–6 based on complexity)
+            - priority must only be: HIGH, MEDIUM, LOW
+            - HIGH = authentication, security, core system features
+            - MEDIUM = main business features
+            - LOW = enhancements or optional features
+            - NO extra fields allowed (no id, no sprint inside stories, no null values)
+            - ALL objects must be valid JSON
             
-            Context:
-            Generate sprints for this project:
+            PROJECT CONTEXT:
             """ + brd;
         String escapedPrompt = prompt
                 .replace("\\", "\\\\")
@@ -105,7 +106,7 @@ public class AiService {
                 .replace("```", "")
                 .trim();
 
-        AiSprintResponse resp = mapper.readValue(outputText, AiSprintResponse.class);
+        AiProjectResponse resp = mapper.readValue(outputText, AiProjectResponse.class);
 
         return resp;
     }
