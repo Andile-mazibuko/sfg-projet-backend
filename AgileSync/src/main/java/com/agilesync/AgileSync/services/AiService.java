@@ -1,10 +1,8 @@
 package com.agilesync.AgileSync.services;
 
 import com.agilesync.AgileSync.dto.AiProjectResponse;
-import com.agilesync.AgileSync.dto.AiSprintResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aspectj.internal.lang.annotation.ajcITD;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -17,7 +15,7 @@ import java.net.http.HttpResponse;
 public class AiService {
     final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
-    public Object makeApiRequest(String brd) throws IOException, InterruptedException {
+    public Object generateProjectPlan(String brd) throws IOException, InterruptedException {
 
         HttpClient client = HttpClient.newHttpClient();
         String prompt = """

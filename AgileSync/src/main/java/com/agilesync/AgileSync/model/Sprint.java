@@ -18,24 +18,29 @@ public class Sprint {
     @Column(name = "sprint_duration")
     private int durationDays;
 
-    @OneToMany(mappedBy = "sprint")
+    @OneToMany(mappedBy = "sprint", cascade = CascadeType.ALL)
     private List<UserStory> stories;
 
     @Column(name = "priority")
     private String priority;
 
-    @Column(name = "order")
+    @Column(name = "sprint_order")
     private int order;
+
+    @ManyToOne
+    @JoinColumn(name = "doc_id")
+    private Document doc;
 
     public Sprint() {
     }
 
-    public Sprint(String name, int durationDays, List<UserStory> stories, String priority, int order) {
+    public Sprint(String name, int durationDays, List<UserStory> stories, String priority, int order, Document doc) {
         this.name = name;
         this.durationDays = durationDays;
         this.stories = stories;
         this.priority = priority;
         this.order = order;
+        this.doc = doc;
     }
 
     public String getName() {
@@ -80,5 +85,13 @@ public class Sprint {
 
     public void setOrder(int order) {
         this.order = order;
+    }
+
+    public Document getDoc() {
+        return doc;
+    }
+
+    public void setDoc(Document doc) {
+        this.doc = doc;
     }
 }

@@ -1,6 +1,8 @@
 package com.agilesync.AgileSync.controllers;
 
+import com.agilesync.AgileSync.dto.AiProjectResponse;
 import com.agilesync.AgileSync.dto.DocumentResponse;
+import com.agilesync.AgileSync.model.Document;
 import com.agilesync.AgileSync.services.AiService;
 import com.agilesync.AgileSync.services.DocumentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,14 +29,25 @@ public class DocumentController {
 
         Map<String, Object> response = new HashMap<>();
         try{
-            List<DocumentResponse> docs = this.documentService.upload(id,file);
+            Document doc = this.documentService.upload(id,file);
+
+            this.documentService.updateDocStatus(doc,"Processing");
+            String text = this.documentService.getDocumentText(doc);
+
+            AiProjectResponse resp = (AiProjectResponse)this.aiService.generateProjectPlan(text);
+            this.documentService.generateSprints(doc,resp);
+
+            this.documentService.updateDocStatus(doc,"Processed");
+
             response.put("status", 200);
-            response.put("document", docs);
+            response.put("document", doc);
 
 
         } catch (Exception e) {
             response.put("status", 500);
             response.put("error",e.getMessage());
+            System.out.println(e.getMessage());
+
         }
         return response;
 
@@ -71,7 +84,7 @@ public class DocumentController {
                 "All transactions are logged for auditing purposes.";
         Object resp = null;
         try {
-            resp = aiService.makeApiRequest(brdTest);
+            resp = aiService.generateProjectPlan(brdTest);
 
         } catch (Exception e) {
             resp = e.getMessage();
