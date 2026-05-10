@@ -9,6 +9,9 @@ public class DocumentResponse {
     private LocalDateTime uploadDate;
     private String userName;
 
+    public DocumentResponse() {
+    }
+
     public DocumentResponse(long id, String fileName, String status, LocalDateTime uploadDate, String userName) {
         this.id = id;
         this.fileName = fileName;

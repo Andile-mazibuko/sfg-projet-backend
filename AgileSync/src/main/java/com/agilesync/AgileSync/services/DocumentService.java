@@ -2,19 +2,18 @@ package com.agilesync.AgileSync.services;
 
 import com.agilesync.AgileSync.dto.AiProjectResponse;
 import com.agilesync.AgileSync.dto.DocumentResponse;
-import com.agilesync.AgileSync.model.Document;
-import com.agilesync.AgileSync.model.Sprint;
-import com.agilesync.AgileSync.model.User;
-import com.agilesync.AgileSync.model.UserStory;
+import com.agilesync.AgileSync.model.*;
 import com.agilesync.AgileSync.repo.DocumentRepository;
 import com.agilesync.AgileSync.repo.SprintRepo;
 import com.agilesync.AgileSync.repo.UserRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,34 +22,31 @@ public class DocumentService {
     private DocumentRepository documentRepository;
     private UserRepository userRepository;
     private SprintRepo sprintRepo;
+    private AiService aiService;
 
-    public DocumentService(DocumentRepository documentRepository, UserRepository userRepository, SprintRepo sprintRepo) {
+    public DocumentService(DocumentRepository documentRepository, UserRepository userRepository, SprintRepo sprintRepo, AiService aiService) {
         this.documentRepository = documentRepository;
         this.userRepository = userRepository;
         this.sprintRepo = sprintRepo;
+        this.aiService = aiService;
     }
 
-    public Document upload(Long id, MultipartFile file)throws Exception{
+    public DocumentResponse upload(Long id, MultipartFile file) {
 
-        User user = userRepository.findById(id).orElseThrow();
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         Document doc = new Document();
         doc.setUser(user);
         doc.setStatus("Unprocessed");
         doc.setFileName(file.getOriginalFilename());
-        doc.setFileBytes(file.getBytes());
-        return this.documentRepository.save(doc);
+        try {
+            doc.setFileBytes(file.getBytes());
+        } catch (IOException e) {
+            throw new RuntimeException("File processing failed");
+        }
 
-//        return this.documentRepository.findByUserId(id)
-//                .stream()
-//                .map(d -> new DocumentResponse(
-//                        d.getId(),
-//                        d.getFileName(),
-//                        d.getStatus(),
-//                        d.getUploadDate(),
-//                        d.getUserName()
-//                ))
-//                .toList();
+        return this.createDocResponse(documentRepository.save(doc));
     }
 
     public String getDocumentText(Document doc) throws IOException {
@@ -73,13 +69,19 @@ public class DocumentService {
         Document doc = this.documentRepository.findById(id).orElseThrow();
         return doc.getFileBytes();
     }
+    public DocumentResponse getDocumentInfo(Long id){
+        Document doc = this.documentRepository.findById(id).orElseThrow();
+        return this.createDocResponse(doc);
+    }
+
 
     /**
      *
-     * @param doc - document to update
+     * @param id - document to update
      * @param status - new status
      */
-    public void updateDocStatus(Document doc, String status){
+    public void updateDocStatus(long id, String status){
+        Document doc = this.documentRepository.findById(id).orElseThrow();
         doc.setStatus(status);
         this.documentRepository.save(doc);
     }
@@ -94,9 +96,72 @@ public class DocumentService {
             s.setDoc(doc);
             for(UserStory userStory: s.getStories()){
                 userStory.setSprint(s);
+                for(TestCase testCase: userStory.getTestCases()){
+                    testCase.setUserStory(userStory);
+                    for(TestStep step: testCase.getSteps()){
+                        step.setTestCase(testCase);
+                    }
+                }
             }
             sprintRepo.save(s);
         }
-        //this.sprintRepo.
+    }
+
+    public DocumentResponse getLastProcessedDocument(long userId) {
+
+        List<DocumentResponse> docs= documentRepository.findLastProcessedDocument(userId,"Processed");
+
+//        return this.createDocResponse(doc);
+        return docs.get(0);
+    }
+
+    public List<Sprint> getDocumentSprints(long id){
+        Document doc = this.getDocumentById(id);
+
+//        return sprintRepo.findAll();
+        return sprintRepo.findByDoc(doc);
+    }
+
+    private DocumentResponse createDocResponse(Document doc){
+        DocumentResponse resp = new DocumentResponse();
+        resp.setFileName(doc.getFileName());
+        resp.setId(doc.getId());
+        resp.setStatus(doc.getStatus());
+        resp.setUploadDate(doc.getUploadDate());
+        resp.setUserName(doc.getUser().getUserName());
+
+        return resp;
+    }
+    private Document getDocumentById(long id){
+        return this.documentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Document not found")
+                );
+    }
+
+    /**
+     * Async method that will process data in the backgraound while the application
+     * continues with other operations
+     * @param docId
+     */
+    @Async
+    public void processDocumentAsync(Long docId) {
+
+        try {
+            Document doc = documentRepository.findById(docId)
+                    .orElseThrow(() -> new RuntimeException("Doc not found"));
+
+            updateDocStatus(doc.getId(), "Processing");
+
+            String text = getDocumentText(doc);
+
+            AiProjectResponse resp = (AiProjectResponse) this.aiService.generateProjectPlan(text);
+
+            generateSprints(doc, resp);
+
+            updateDocStatus(doc.getId(), "Processed");
+
+        } catch (Exception e) {
+            updateDocStatus(docId, "Failed");
+        }
     }
 }

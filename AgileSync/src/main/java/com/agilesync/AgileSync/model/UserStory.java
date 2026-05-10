@@ -1,5 +1,6 @@
 package com.agilesync.AgileSync.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -23,16 +24,21 @@ public class UserStory {
 
     @ManyToOne
     @JoinColumn(name = "sprint_id")
+    @JsonIgnore
     private Sprint sprint;
+
+    @OneToMany( cascade = CascadeType.ALL, mappedBy = "userStory")
+    private List<TestCase> testCases;
 
     public UserStory() {
     }
 
-    public UserStory(Sprint sprint, String userStory, String feature, String role) {
+    public UserStory(Sprint sprint, String userStory, String feature, String role, List<TestCase> testCases) {
         this.sprint = sprint;
         this.userStory = userStory;
         this.feature = feature;
         this.role = role;
+        this.testCases = testCases;
     }
 
     public String getRole() {
@@ -43,6 +49,9 @@ public class UserStory {
         this.role = role;
     }
 
+    public long getId() {
+        return id;
+    }
     public String getFeature() {
         return feature;
     }
@@ -67,8 +76,12 @@ public class UserStory {
         this.sprint = sprint;
     }
 
-    public long getId() {
-        return id;
+    public List<TestCase> getTestCases() {
+        return testCases;
+    }
+
+    public void setTestCases(List<TestCase> testCases) {
+        this.testCases = testCases;
     }
 
 }

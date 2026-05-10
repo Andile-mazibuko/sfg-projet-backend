@@ -36,7 +36,21 @@ public class AiService {
                     {
                       "role": "string",
                       "feature": "string",
-                      "userStory": "string"
+                      "userStory": "string",
+                      "testCases": [
+                        {
+                          "testId": "string",
+                          "description": "string",
+                          "expectedResults": "string",
+                          "status": "string",
+                          "steps": [
+                            {
+                              "testOrder": number,
+                              "description": "string"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -108,4 +122,5 @@ public class AiService {
 
         return resp;
     }
+
 }

@@ -1,5 +1,6 @@
 package com.agilesync.AgileSync.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class Sprint {
 
     @ManyToOne
     @JoinColumn(name = "doc_id")
+    @JsonIgnore
     private Document doc;
 
     public Sprint() {
