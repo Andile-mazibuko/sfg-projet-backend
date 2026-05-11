@@ -29,6 +29,9 @@ public class Document {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "failure_reason")
+    private String failureReason;
+
     @PrePersist
     protected void onCreate() {
         this.uploadDate = LocalDateTime.now();
@@ -87,5 +90,13 @@ public class Document {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getFailureReason() {
+        return failureReason;
+    }
+
+    public void setFailureReason(String failureReason) {
+        this.failureReason = failureReason;
     }
 }

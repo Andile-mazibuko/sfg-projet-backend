@@ -111,6 +111,9 @@ public class DocumentService {
 
         List<DocumentResponse> docs= documentRepository.findLastProcessedDocument(userId,"Processed");
 
+        if (docs.isEmpty()) {
+            return null; // or throw custom exception
+        }
 //        return this.createDocResponse(doc);
         return docs.get(0);
     }
@@ -122,7 +125,7 @@ public class DocumentService {
         return sprintRepo.findByDoc(doc);
     }
 
-    private DocumentResponse createDocResponse(Document doc){
+    public DocumentResponse createDocResponse(Document doc){
         DocumentResponse resp = new DocumentResponse();
         resp.setFileName(doc.getFileName());
         resp.setId(doc.getId());
@@ -132,7 +135,7 @@ public class DocumentService {
 
         return resp;
     }
-    private Document getDocumentById(long id){
+    public Document getDocumentById(long id){
         return this.documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found")
                 );
@@ -161,6 +164,10 @@ public class DocumentService {
             updateDocStatus(doc.getId(), "Processed");
 
         } catch (Exception e) {
+            Document doc = documentRepository.findById(docId)
+                    .orElseThrow(() -> new RuntimeException("Doc not found"));
+            doc.setFailureReason(e.getMessage());
+            System.out.println(e.getMessage());
             updateDocStatus(docId, "Failed");
         }
     }

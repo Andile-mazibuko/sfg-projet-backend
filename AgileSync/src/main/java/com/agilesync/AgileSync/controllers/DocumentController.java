@@ -76,4 +76,14 @@ public class DocumentController {
         List<DocumentResponse> userDocs =  this.documentService.getUserDocuments(userId);
         return ResponseEntity.ok(userDocs);
     }
+
+    @GetMapping("/process/{docId}")
+    public ResponseEntity<DocumentResponse> processDocument(@PathVariable long docId) {
+        System.out.println("Arrived");
+        Document doc = this.documentService.getDocumentById(docId);
+
+        this.documentService.processDocumentAsync(doc.getId());
+
+        return ResponseEntity.ok(this.documentService.createDocResponse(doc));
+    }
 }
