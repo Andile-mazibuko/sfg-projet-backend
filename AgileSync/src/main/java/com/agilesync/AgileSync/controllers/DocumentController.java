@@ -86,4 +86,10 @@ public class DocumentController {
 
         return ResponseEntity.ok(this.documentService.createDocResponse(doc));
     }
+
+    @GetMapping("/sprints/{docId}")
+    public ResponseEntity<List<Sprint>> getDocumentSprints(@PathVariable long docId){
+        return ResponseEntity.ok(this.documentService.getDocumentSprints(docId));
+
+    }
 }
