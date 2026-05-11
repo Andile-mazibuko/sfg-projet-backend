@@ -49,8 +49,8 @@ public class DocumentService {
         return this.createDocResponse(documentRepository.save(doc));
     }
 
-    public String getDocumentText(Document doc) throws IOException {
-        PDDocument pdDocument = PDDocument.load(doc.getFileBytes());
+    public String getDocumentText(byte[] bytes) throws IOException {
+        PDDocument pdDocument = PDDocument.load(bytes);
         PDFTextStripper textStripper = new PDFTextStripper();
 
         String pdfText = textStripper.getText(pdDocument);
@@ -58,8 +58,6 @@ public class DocumentService {
 
 
         return pdfText;
-
-
     }
     public List<DocumentResponse> getUserDocuments(Long id){
         return this.documentRepository.findByUserId(id);
@@ -114,14 +112,13 @@ public class DocumentService {
         if (docs.isEmpty()) {
             return null; // or throw custom exception
         }
-//        return this.createDocResponse(doc);
+
         return docs.get(0);
     }
 
     public List<Sprint> getDocumentSprints(long id){
         Document doc = this.getDocumentById(id);
 
-//        return sprintRepo.findAll();
         return sprintRepo.findByDoc(doc);
     }
 
@@ -155,7 +152,7 @@ public class DocumentService {
 
             updateDocStatus(doc.getId(), "Processing");
 
-            String text = getDocumentText(doc);
+            String text = getDocumentText(doc.getFileBytes());
 
             AiProjectResponse resp = (AiProjectResponse) this.aiService.generateProjectPlan(text);
 
@@ -170,5 +167,29 @@ public class DocumentService {
             System.out.println(e.getMessage());
             updateDocStatus(docId, "Failed");
         }
+    }
+
+    /**
+     *
+     * @param file - file to check no the database
+     * @param userId - was the file uploaded by this user
+     * @return - true if the file exist for the user
+     */
+    public boolean compareDocuments(MultipartFile file, long userId) throws IOException {
+        List<Document> documents = extractDocumentsByFileName(file.getOriginalFilename());
+        for(Document document: documents){
+
+            if(document.getUser().getId() == userId){
+                // file found. compare contents
+                String docText = this.getDocumentText(document.getFileBytes());
+                String fileText = this.getDocumentText(file.getBytes());
+
+                return docText.equals(fileText);
+            }
+        }
+        return false;
+    }
+    private List<Document> extractDocumentsByFileName(String fileName){
+        return this.documentRepository.findByFileName(fileName);
     }
 }
