@@ -13,9 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.Timestamp;
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 public class DocumentService {
@@ -86,11 +85,11 @@ public class DocumentService {
 
     /**
      * Generate sprints and user stories from sprints
-     * @param response - AI response
+     * @param sprints - AI response
      */
-    public void generateSprints(Document doc,AiProjectResponse response){
+    public void generateSprints(Document doc,List<Sprint> sprints){
 
-        for(Sprint s: response.getSprints()){
+        for(Sprint s: sprints){
             s.setDoc(doc);
             for(UserStory userStory: s.getStories()){
                 userStory.setSprint(s);
@@ -156,7 +155,7 @@ public class DocumentService {
 
             AiProjectResponse resp = (AiProjectResponse) this.aiService.generateProjectPlan(text);
 
-            generateSprints(doc, resp);
+            generateSprints(doc, resp.getSprints());
 
             updateDocStatus(doc.getId(), "Processed");
 

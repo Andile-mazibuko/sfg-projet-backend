@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,5 +92,15 @@ public class DocumentController {
     public ResponseEntity<List<Sprint>> getDocumentSprints(@PathVariable long docId){
         return ResponseEntity.ok(this.documentService.getDocumentSprints(docId));
 
+    }
+
+    @PostMapping("/add-sprints/{docId}")
+    public ResponseEntity<DocumentResponse> addDocumentSprints(@RequestBody Sprint sprint,@PathVariable long docId){
+        Document doc = this.documentService.getDocumentById(docId);
+        List<Sprint> sprints = new ArrayList<>();
+        sprints.add(sprint);
+        this.documentService.generateSprints(doc, sprints);
+
+        return ResponseEntity.ok(this.documentService.createDocResponse(doc));
     }
 }
