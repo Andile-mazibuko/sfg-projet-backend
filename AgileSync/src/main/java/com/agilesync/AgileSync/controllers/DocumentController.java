@@ -4,6 +4,7 @@ import com.agilesync.AgileSync.dto.AiProjectResponse;
 import com.agilesync.AgileSync.dto.DocumentResponse;
 import com.agilesync.AgileSync.model.Document;
 import com.agilesync.AgileSync.model.Sprint;
+import com.agilesync.AgileSync.model.UserStory;
 import com.agilesync.AgileSync.services.AiService;
 import com.agilesync.AgileSync.services.DocumentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -95,12 +96,20 @@ public class DocumentController {
     }
 
     @PostMapping("/add-sprints/{docId}")
-    public ResponseEntity<DocumentResponse> addDocumentSprints(@RequestBody Sprint sprint,@PathVariable long docId){
+    public ResponseEntity<Sprint> addDocumentSprint(@RequestBody Sprint sprint,@PathVariable long docId){
         Document doc = this.documentService.getDocumentById(docId);
-        List<Sprint> sprints = new ArrayList<>();
-        sprints.add(sprint);
-        this.documentService.generateSprints(doc, sprints);
 
-        return ResponseEntity.ok(this.documentService.createDocResponse(doc));
+        Sprint updatedSprint = this.documentService.generateSprint(doc, sprint);
+
+        return ResponseEntity.ok(updatedSprint);
+    }
+
+    @PostMapping("/add/user-stories/{sprintId}")
+    public ResponseEntity<List<UserStory>> saveStories(@RequestBody List<UserStory> stories, @PathVariable long sprintId){
+
+        Sprint sprint = this.documentService.getSprint(sprintId);
+
+        List<UserStory> updatedStories = this.documentService.saveUserStories(sprint, stories);
+        return ResponseEntity.ok(updatedStories);
     }
 }

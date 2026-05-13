@@ -6,6 +6,7 @@ import com.agilesync.AgileSync.model.*;
 import com.agilesync.AgileSync.repo.DocumentRepository;
 import com.agilesync.AgileSync.repo.SprintRepo;
 import com.agilesync.AgileSync.repo.UserRepository;
+import com.agilesync.AgileSync.repo.UserStoryRepo;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.scheduling.annotation.Async;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -22,12 +24,14 @@ public class DocumentService {
     private UserRepository userRepository;
     private SprintRepo sprintRepo;
     private AiService aiService;
+    private UserStoryRepo userStoryRepo;
 
-    public DocumentService(DocumentRepository documentRepository, UserRepository userRepository, SprintRepo sprintRepo, AiService aiService) {
+    public DocumentService(DocumentRepository documentRepository, UserRepository userRepository, SprintRepo sprintRepo, AiService aiService,UserStoryRepo userStoryRepo) {
         this.documentRepository = documentRepository;
         this.userRepository = userRepository;
         this.sprintRepo = sprintRepo;
         this.aiService = aiService;
+        this.userStoryRepo = userStoryRepo;
     }
 
     public DocumentResponse upload(Long id, MultipartFile file) {
@@ -103,6 +107,37 @@ public class DocumentService {
             sprintRepo.save(s);
         }
     }
+    public Sprint generateSprint(Document doc, Sprint sprint){
+
+        sprint.setDoc(doc);
+        for(UserStory story: sprint.getStories()){
+            story.setSprint(sprint);
+            for(TestCase testCase: story.getTestCases()){
+                testCase.setUserStory(story);
+            }
+        }
+    return this.sprintRepo.save(sprint);
+    }
+    public Sprint getSprint(long id){
+        return this.sprintRepo.findById(id).orElseThrow();
+    }
+    
+    public List<UserStory> saveUserStories(Sprint sprint, List<UserStory> stories){
+        List<UserStory> updatedItems = new ArrayList<>();
+        for(UserStory story: stories){
+            story.setSprint(sprint);
+            for(TestCase tc : story.getTestCases()){
+                tc.setUserStory(story);
+            }
+            updatedItems.add(this.userStoryRepo.save(story));
+        }
+
+        return updatedItems;
+    }
+
+//    public TestCase generateTestCase(TestCase ){
+//
+//    }
 
     public DocumentResponse getLastProcessedDocument(long userId) {
 
