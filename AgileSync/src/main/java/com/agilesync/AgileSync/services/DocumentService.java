@@ -62,6 +62,14 @@ public class DocumentService {
 
         return pdfText;
     }
+    public void deleteDocument(long id){
+        Document doc = this.documentRepository.findById(id).orElseThrow();
+        List<Sprint> docSPrints = this.sprintRepo.findByDoc(doc);
+        for(Sprint sp: docSPrints){
+            this.sprintRepo.delete(sp);
+        }
+        this.documentRepository.delete(doc);
+    }
     public List<DocumentResponse> getUserDocuments(Long id){
         return this.documentRepository.findByUserId(id);
     }
@@ -226,4 +234,5 @@ public class DocumentService {
     private List<Document> extractDocumentsByFileName(String fileName){
         return this.documentRepository.findByFileName(fileName);
     }
+
 }

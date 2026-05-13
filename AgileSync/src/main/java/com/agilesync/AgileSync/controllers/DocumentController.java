@@ -112,4 +112,9 @@ public class DocumentController {
         List<UserStory> updatedStories = this.documentService.saveUserStories(sprint, stories);
         return ResponseEntity.ok(updatedStories);
     }
+    @GetMapping("/delete/{docId}")
+    public ResponseEntity<Boolean> deleteDocument(@PathVariable long docId){
+        this.documentService.deleteDocument(docId);
+        return ResponseEntity.ok(true);
+    }
 }
